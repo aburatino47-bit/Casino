@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CRUSH CASINO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: white;
+            min-height: 100vh;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+        
+        /* Header */
+        .header {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+        }
+        
+        .balance-card {
+            text-align: center;
+        }
+        
+        .balance-label {
+            font-size: 11px;
+            opacity: 0.7;
+        }
+        
+        .balance-amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .level {
+            background: rgba(255,215,0,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .game-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .game-card:active {
+            transform: scale(0.96);
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .game-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+        
+        .game-name {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .game-minbet {
+            font-size: 10px;
+            opacity: 0.6;
+        }
+        
+        /* Game Panel */
+        .game-panel {
+            background: rgba(0,0,0,0.4);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .game-title {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        
+        .bet-input {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 16px;
+            width: 100%;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        
+        .bet-input:focus {
+            outline: none;
+            background: rgba(255,255,255,0.15);
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            color: #1a1a2e;
+            font-weight: bold;
+            font-size: 16px;
+            width: 100%;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-bottom: 8px;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #4a4a6a, #2a2a4a);
+            color: white;
+        }
+        
+        .result {
+            text-align: center;
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        
+        .result.win {
+            background: rgba(0,255,0,0.2);
+            color: #00ff00;
+        }
+        
+        .result.lose {
+            background: rgba(255,0,0,0.2);
+            color: #ff4444;
+        }
+        
+        /* Mine grid */
+        .mine-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+        
+        .mine-cell {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        
+        .mine-cell:active {
+            transform: scale(0.95);
+        }
+        
+        .mine-cell.clicked {
+            background: rgba(0,255,0,0.3);
+        }
+        
+        /* Tower */
+        .tower-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .tower-emoji {
+            font-size: 64px;
+            margin-bottom: 8px;
+        }
+        
+        .tower-level {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+        
+        /* Crash game */
+        .rocket {
+            text-align: center;
+            font-size: 60px;
+            margin: 20px 0;
+            transition: transform 0.05s linear;
+        }
+        
+        .multiplier {
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffd700;
+            margin: 16px 0;
+        }
+        
+        /* Bottom nav */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 8px;
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+        }
+        
+        .nav-item {
+            text-align: center;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex: 1;
+        }
+        
+        .nav-item:active {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+        }
+        
+        .nav-label {
+            font-size: 10px;
+            opacity: 0.7;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .inline-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .inline-buttons .action-btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="balance-card">
+            <div class="balance-label">💰 БАЛАНС</div>
+            <div class="balance-amount" id="balance">0 ₽</div>
+        </div>
+        <div class="balance-card">
+            <div class="balance-label">💎 $PAX</div>
+            <div class="balance-amount" id="pax">0</div>
+        </div>
+        <div class="level" id="level">Рекрут</div>
+    </div>
+    
+    <!-- Список игр -->
+    <div id="gamesMenu" class="games-grid">
+        <div class="game-card" onclick="selectGame('mines')">
+            <div class="game-icon">💣</div>
+            <div class="game-name">MINES</div>
+            <div class="game-minbet">от 10₽</div>
+        </div>
+        <div class="game-card" onclick="selectGame('tower')">
+            <div class="game-icon">🗼</div>
+            <div class="game-name">TOWER</div>
+            <div class="game-minbet">от 10₽</div>
+        </div>
+        <div class="game-card" onclick="selectGame('crash')">
+            <div class="game-icon">🚀</div>
+            <div class="game-name">CRASH</div>
+            <div class="game-minbet">от 10₽</div>
+        </div>
+    </div>
+    
+    <!-- Игра MINES -->
+    <div id="minesGame" class="game-panel hidden">
+        <div class="game-title">💣 MINES</div>
+        <input type="number" id="minesBet" class="bet-input" placeholder="Сумма ставки (мин 10₽)" value="10">
+        <div id="minesGrid" class="mine-grid"></div>
+        <div class="inline-buttons">
+            <button class="action-btn" onclick="cashoutMines()">💰 ЗАБРАТЬ</button>
+            <button class="action-btn secondary" onclick="backToMenu()">⬅️ НАЗАД</button>
+        </div>
+        <div id="minesResult" class="result hidden"></div>
+    </div>
+    
+    <!-- Игра TOWER -->
+    <div id="towerGame" class="game-panel hidden">
+        <div class="game-title">🗼 TOWER</div>
+        <input type="number" id="towerBet" class="bet-input" placeholder="Сумма ставки (мин 10₽)" value="10">
+        <div class="tower-display">
+            <div class="tower-emoji" id="towerEmoji">🏠</div>
+            <div class="tower-level" id="towerLevelText">Уровень 0</div>
+        </div>
+        <div class="inline-buttons">
+            <button class="action-btn" onclick="playTower()">⬆️ ПОДНЯТЬСЯ</button>
+            <button class="action-btn secondary" onclick="cashoutTower()">💰 ЗАБРАТЬ</button>
+        </div>
+        <button class="action-btn secondary" onclick="backToMenu()">⬅️ НАЗАД</button>
+        <div id="towerResult" class="result hidden"></div>
+    </div>
+    
+    <!-- Игра CRASH -->
+    <div id="crashGame" class="game-panel hidden">
+        <div class="game-title">🚀 CRASH</div>
+        <input type="number" id="crashBet" class="bet-input" placeholder="Сумма ставки (мин 10₽)" value="10">
+        <div class="rocket" id="rocket">🚀</div>
+        <div class="multiplier" id="multiplier">x1.00</div>
+        <div class="inline-buttons">
+            <button class="action-btn" id="cashoutBtn" onclick="cashoutCrash()" style="background: #00aa00; display: none;">💰 ЗАБРАТЬ</button>
+            <button class="action-btn" id="playBtn" onclick="startCrash()">🚀 СТАРТ</button>
+        </div>
+        <button class="action-btn secondary" onclick="backToMenu()">⬅️ НАЗАД</button>
+        <div id="crashResult" class="result hidden"></div>
+    </div>
+    
+    <!-- Нижнее меню -->
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="backToMenu()">
+            <div class="nav-icon">🎮</div>
+            <div class="nav-label">Игры</div>
+        </div>
+        <div class="nav-item" onclick="closeWebApp()">
+            <div class="nav-icon">❌</div>
+            <div class="nav-label">Закрыть</div>
+        </div>
+    </div>
+    
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+        
+        let currentGame = null;
+        let gameState = {
+            mines: { grid: null, bet: 0, clicks: 0, active: true },
+            tower: { bet: 0, level: 0, active: true },
+            crash: { bet: 0, active: false, interval: null, multiplier: 1.0, crashPoint: 0 }
+        };
+        
+        function sendData(data) {
+            tg.sendData(JSON.stringify(data));
+        }
+        
+        function updateUI() {
+            sendData({ action: "get_balance" });
+        }
+        
+        function closeWebApp() {
+            tg.close();
+        }
+        
+        function backToMenu() {
+            if (gameState.crash.interval) {
+                clearInterval(gameState.crash.interval);
+                gameState.crash.active = false;
+            }
+            document.getElementById('gamesMenu').classList.remove('hidden');
+            document.getElementById('minesGame').classList.add('hidden');
+            document.getElementById('towerGame').classList.add('hidden');
+            document.getElementById('crashGame').classList.add('hidden');
+            currentGame = null;
+        }
+        
+        function selectGame(game) {
+            currentGame = game;
+            document.getElementById('gamesMenu').classList.add('hidden');
+            
+            if (game === 'mines') {
+                document.getElementById('minesGame').classList.remove('hidden');
+                initMinesGrid();
+            } else if (game === 'tower') {
+                document.getElementById('towerGame').classList.remove('hidden');
+                gameState.tower = { bet: 0, level: 0, active: true };
+                document.getElementById('towerEmoji').innerHTML = '🏠';
+                document.getElementById('towerLevelText').innerHTML = 'Уровень 0';
+                document.getElementById('towerResult').classList.add('hidden');
+            } else if (game === 'crash') {
+                document.getElementById('crashGame').classList.remove('hidden');
+                gameState.crash = { bet: 0, active: false, interval: null, multiplier: 1.0, crashPoint: 0 };
+                document.getElementById('multiplier').innerHTML = 'x1.00';
+                document.getElementById('rocket').style.transform = 'translateY(0px)';
+                document.getElementById('crashResult').classList.add('hidden');
+                document.getElementById('playBtn').style.display = 'block';
+                document.getElementById('cashoutBtn').style.display = 'none';
+            }
+        }
+        
+        // ========== MINES ==========
+        function initMinesGrid() {
+            let grid = [];
+            for (let i = 0; i < 5; i++) {
+                grid[i] = [];
+                for (let j = 0; j < 5; j++) {
+                    grid[i][j] = { revealed: false, bomb: false };
+                }
+            }
+            gameState.mines = { grid: grid, bet: 0, clicks: 0, active: true };
+            renderMinesGrid();
+            document.getElementById('minesResult').classList.add('hidden');
+        }
+        
+        function renderMinesGrid() {
+            const container = document.getElementById('minesGrid');
+            container.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                for (let j = 0; j < 5; j++) {
+                    const cell = gameState.mines.grid[i][j];
+                    const div = document.createElement('div');
+                    div.className = 'mine-cell';
+                    if (cell.revealed) {
+                        div.classList.add('clicked');
+                        div.innerHTML = '💎';
+                    } else {
+                        div.innerHTML = '❓';
+                    }
+                    div.onclick = (function(x, y) { return function() { openMine(x, y); }; })(i, j);
+                    container.appendChild(div);
+                }
+            }
+        }
+        
+        function openMine(x, y) {
+            if (!gameState.mines.active) return;
+            if (gameState.mines.grid[x][y].revealed) return;
+            
+            const bet = parseFloat(document.getElementById('minesBet').value);
+            if (bet < 10) {
+                alert('Минимальная ставка 10 ₽');
+                return;
+            }
+            if (gameState.mines.bet === 0) {
+                gameState.mines.bet = bet;
+            }
+            
+            // 3 бомбы из 25 = 12% шанс
+            const isBomb = Math.random() < 0.12;
+            
+            if (isBomb) {
+                gameState.mines.grid[x][y].bomb = true;
+                gameState.mines.grid[x][y].revealed = true;
+                renderMinesGrid();
+                document.getElementById('minesResult').innerHTML = '💥 ВЫ ПОДОРВАЛИСЬ! Проигрыш.';
+                document.getElementById('minesResult').className = 'result lose';
+                document.getElementById('minesResult').classList.remove('hidden');
+                gameState.mines.active = false;
+                sendData({ action: 'play', game: 'mines', bet: gameState.mines.bet, clicks: gameState.mines.clicks });
+                updateUI();
+            } else {
+                gameState.mines.grid[x][y].revealed = true;
+                gameState.mines.clicks++;
+                renderMinesGrid();
+                const currentWin = gameState.mines.bet * (1 + gameState.mines.clicks * 0.35);
+                document.getElementById('minesResult').innerHTML = `💎 Найдено: ${gameState.mines.clicks} | Текущий выигрыш: ${currentWin.toFixed(2)} ₽`;
+                document.getElementById('minesResult').className = 'result win';
+                document.getElementById('minesResult').classList.remove('hidden');
+            }
+        }
+        
+        function cashoutMines() {
+            if (!gameState.mines.active || gameState.mines.clicks === 0) {
+                alert('Откройте хотя бы 1 ячейку!');
+                return;
+            }
+            const win = gameState.mines.bet * (1 + gameState.mines.clicks * 0.35);
+            sendData({ action: 'play', game: 'mines', bet: gameState.mines.bet, clicks: gameState.mines.clicks });
+            alert(`💰 Вы забрали ${win.toFixed(2)} ₽!`);
+            updateUI();
+            backToMenu();
+        }
+        
+        // ========== TOWER ==========
+        function playTower() {
+            if (!gameState.tower.active) return;
+            const bet = parseFloat(document.getElementById('towerBet').value);
+            if (bet < 10) {
+                alert('Минимальная ставка 10 ₽');
+                return;
+            }
+            if (gameState.tower.bet === 0) {
+                gameState.tower.bet = bet;
+            }
+            
+            const winChance = 0.7;
+            const isWin = Math.random() < winChance;
+            
+            if (isWin) {
+                gameState.tower.level++;
+                const levelEmojis = ['🏠', '🏘️', '🏙️', '🗼', '🏰', '👑'];
+                const emoji = levelEmojis[Math.min(gameState.tower.level, 5)];
+                document.getElementById('towerEmoji').innerHTML = emoji;
+                document.getElementById('towerLevelText').innerHTML = `Уровень ${gameState.tower.level}`;
+                document.getElementById('towerResult').innerHTML = `✅ Поднялись на уровень ${gameState.tower.level}!`;
+                document.getElementById('towerResult').className = 'result win';
+                document.getElementById('towerResult').classList.remove('hidden');
+            } else {
+                document.getElementById('towerResult').innerHTML = '💥 БАШНЯ РУХНУЛА! Проигрыш.';
+                document.getElementById('towerResult').className = 'result lose';
+                document.getElementById('towerResult').classList.remove('hidden');
+                gameState.tower.active = false;
+                sendData({ action: 'play', game: 'tower', bet: gameState.tower.bet, level: gameState.tower.level + 1 });
+                updateUI();
+                setTimeout(() => backToMenu(), 2000);
+            }
+        }
+        
+        function cashoutTower() {
+            if (gameState.tower.level === 0) {
+                alert('Поднимитесь хотя бы на 1 уровень!');
+                return;
+            }
+            const win = gameState.tower.bet * (1 + gameState.tower.level * 0.5);
+            sendData({ action: 'play', game: 'tower', bet: gameState.tower.bet, level: gameState.tower.level });
+            alert(`💰 Вы забрали ${win.toFixed(2)} ₽!`);
+            updateUI();
+            backToMenu();
+        }
+        
+        // ========== CRASH ==========
+        let crashTimeout = null;
+        
+        function startCrash() {
+            const bet = parseFloat(document.getElementById('crashBet').value);
+            if (bet < 10) {
+                alert('Минимальная ставка 10 ₽');
+                return;
+            }
+            if (gameState.crash.active) return;
+            
+            gameState.crash.bet = bet;
+            gameState.crash.active = true;
+            gameState.crash.multiplier = 1.00;
+            gameState.crash.crashPoint = 1.5 + Math.random() * 8.5;
+            
+            document.getElementById('multiplier').innerHTML = 'x1.00';
+            document.getElementById('playBtn').style.display = 'none';
+            document.getElementById('cashoutBtn').style.display = 'block';
+            document.getElementById('crashResult').classList.add('hidden');
+            document.getElementById('rocket').style.transform = 'translateY(0px)';
+            
+            let lastMultiplier = 1.00;
+            
+            crashTimeout = setInterval(() => {
+                if (!gameState.crash.active) return;
+                
+                gameState.crash.multiplier += 0.03;
+                gameState.crash.multiplier = parseFloat(gameState.crash.multiplier.toFixed(2));
+                document.getElementById('multiplier').innerHTML = `x${gameState.crash.multiplier}`;
+                
+                const rocketMove = Math.min(gameState.crash.multiplier * 15, 120);
+                document.getElementById('rocket').style.transform = `translateY(-${rocketMove}px)`;
+                
+                if (gameState.crash.multiplier >= gameState.crash.crashPoint) {
+                    clearInterval(crashTimeout);
+                    gameState.crash.active = false;
+                    document.getElementById('multiplier').innerHTML = `💥 КРАШ на x${gameState.crash.crashPoint.toFixed(2)}!`;
+                    document.getElementById('playBtn').style.display = 'block';
+                    document.getElementById('cashoutBtn').style.display = 'none';
+                    sendData({ action: 'play', game: 'crash', bet: gameState.crash.bet });
+                    updateUI();
+                    document.getElementById('crashResult').innerHTML = `😢 Проигрыш! Краш на x${gameState.crash.crashPoint.toFixed(2)}`;
+                    document.getElementById('crashResult').className = 'result lose';
+                    document.getElementById('crashResult').classList.remove('hidden');
+                }
+            }, 80);
+        }
+        
+        function cashoutCrash() {
+            if (!gameState.crash.active) return;
+            clearInterval(crashTimeout);
+            gameState.crash.active = false;
+            const win = gameState.crash.bet * gameState.crash.multiplier;
+            document.getElementById('playBtn').style.display = 'block';
+            document.getElementById('cashoutBtn').style.display = 'none';
+            sendData({ action: 'play', game: 'crash', bet: gameState.crash.bet });
+            updateUI();
+            document.getElementById('crashResult').innerHTML = `🎉 Вы вышли на x${gameState.crash.multiplier.toFixed(2)}! Выигрыш: ${win.toFixed(2)} ₽`;
+            document.getElementById('crashResult').className = 'result win';
+            document.getElementById('crashResult').classList.remove('hidden');
+            setTimeout(() => backToMenu(), 3000);
+        }
+        
+        // Получение данных от бота
+        tg.onEvent('message', function(msg) {
+            try {
+                const data = JSON.parse(msg.data);
+                if (data.balance !== undefined) {
+                    document.getElementById('balance').innerHTML = `${data.balance.toFixed(2)} ₽`;
+                    document.getElementById('pax').innerHTML = data.pax.toFixed(2);
+                    document.getElementById('level').innerHTML = data.level;
+                }
+                if (data.error) {
+                    alert(data.error);
+                }
+                if (data.win !== undefined) {
+                    updateUI();
+                }
+            } catch(e) {
+                console.log(e);
+            }
+        });
+        
+        // Запрашиваем баланс каждые 3 секунды
+        updateUI();
+        setInterval(updateUI, 3000);
+    </script>
+</body>
+  </html>
